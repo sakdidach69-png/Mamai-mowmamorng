@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mamai Shop — เติมเกม & พรีเมียม</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #FF6B9D;
+    --pink-light: #FFB3D1;
+    --pink-pale: #FFF0F6;
+    --pink-deep: #E91E8C;
+    --rose: #FF85A1;
+    --white: #FFFFFF;
+    --gray: #888;
+    --dark: #1a1a2e;
+    --text: #333;
+    --success: #4CAF50;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Prompt', sans-serif;
+    background: var(--pink-pale);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* BLOB BACKGROUND */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.18;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .blob-1 { width: 500px; height: 500px; background: var(--pink); top: -100px; right: -100px; animation: float 8s ease-in-out infinite; }
+  .blob-2 { width: 350px; height: 350px; background: var(--rose); bottom: 100px; left: -80px; animation: float 10s ease-in-out infinite reverse; }
+  .blob-3 { width: 250px; height: 250px; background: var(--pink-deep); top: 40%; left: 40%; animation: float 12s ease-in-out infinite 2s; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-20px) scale(1.05); }
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255,240,246,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255,107,157,0.15);
+  }
+
+  .logo {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--pink);
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--pink-deep); }
+
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--pink); }
+
+  .nav-cta {
+    background: var(--pink);
+    color: white !important;
+    padding: 8px 20px;
+    border-radius: 100px;
+    font-size: 0.875rem !important;
+    transition: background 0.2s, transform 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--pink-deep) !important; transform: translateY(-1px); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 120px 20px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: white;
+    border: 1px solid var(--pink-light);
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--pink);
+    margin-bottom: 28px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-badge::before { content: '✦'; font-size: 0.7rem; }
+
+  .hero h1 {
+    font-size: clamp(2.8rem, 7vw, 5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--dark);
+    margin-bottom: 20px;
+    animation: fadeUp 0.6s ease 0.1s both;
+  }
+  .hero h1 .pink { color: var(--pink); }
+
+  .hero p {
+    font-family: 'Sarabun', sans-serif;
+    font-size: 1.1rem;
+    color: var(--gray);
+    max-width: 480px;
+    line-height: 1.7;
+    margin-bottom: 40px;
+    animation: fadeUp 0.6s ease 0.2s both;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeUp 0.6s ease 0.3s both;
+  }
+
+  .btn-primary {
+    background: var(--pink);
+    color: white;
+    padding: 14px 32px;
+    border-radius: 100px;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: 'Prompt', sans-serif;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 8px 24px rgba(255,107,157,0.35);
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--pink-deep); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(255,107,157,0.45); }
+
+  .btn-outline {
+    background: white;
+    color: var(--pink);
+    padding: 14px 32px;
+    border-radius: 100px;
+    font-size: 1rem;
+    font-weight: 500;
+    font-family: 'Prompt', sans-serif;
+    border: 1.5px solid var(--pink-light);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-outline:hover { border-color: var(--pink); background: var(--pink-pale); }
+
+  /* STATS BAR */
+  .stats {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    padding: 32px 20px;
+    flex-wrap: wrap;
+  }
+  .stat {
+    text-align: center;
+    animation: fadeUp 0.6s ease 0.4s both;
+  }
+  .stat-num {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--pink);
+    display: block;
+  }
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--gray);
+    font-family: 'Sarabun', sans-serif;
+  }
+
+  /* SERVICES */
+  .section {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 80px 20px;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 52px;
+  }
+  .section-tag {
+    display: inline-block;
+    background: var(--pink-pale);
+    border: 1px solid var(--pink-light);
+    color: var(--pink);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 4px 14px;
+    border-radius: 100px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .section h2 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--dark);
+  }
+  .section h2 .pink { color: var(--pink); }
+
+  /* SERVICE CARDS */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .service-card {
+    background: white;
+    border-radius: 24px;
+    padding: 32px;
+    border: 1px solid rgba(255,107,157,0.12);
+    transition: all 0.3s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--pink-pale), white);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .service-card:hover { transform: translateY(-4px); box-shadow: 0 20px 48px rgba(255,107,157,0.15); border-color: var(--pink-light); }
+  .service-card:hover::before { opacity: 1; }
+
+  .card-icon {
+    font-size: 2.8rem;
+    margin-bottom: 16px;
+    display: block;
+    position: relative;
+    z-index: 1;
+  }
+  .card-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 8px;
+    position: relative;
+    z-index: 1;
+  }
+  .card-desc {
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.9rem;
+    color: var(--gray);
+    line-height: 1.6;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 20px;
+  }
+  .card-price {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--pink-pale);
+    color: var(--pink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 100px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ORDER SECTION */
+  .order-section {
+    position: relative;
+    z-index: 1;
+    background: white;
+    border-top: 1px solid rgba(255,107,157,0.1);
+    border-bottom: 1px solid rgba(255,107,157,0.1);
+  }
+
+  .order-wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 80px 20px;
+  }
+
+  .order-form {
+    background: white;
+    border: 1px solid rgba(255,107,157,0.15);
+    border-radius: 28px;
+    padding: 44px 40px;
+    box-shadow: 0 8px 48px rgba(255,107,157,0.08);
+  }
+
+  .form-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 8px;
+  }
+  .form-subtitle {
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.9rem;
+    color: var(--gray);
+    margin-bottom: 32px;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 8px;
+  }
+  .form-group label .req { color: var(--pink); }
+
+  .form-control {
+    width: 100%;
+    padding: 14px 18px;
+    border: 1.5px solid #eee;
+    border-radius: 14px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: #fafafa;
+    transition: all 0.2s;
+    outline: none;
+    appearance: none;
+  }
+  .form-control:focus { border-color: var(--pink); background: white; box-shadow: 0 0 0 4px rgba(255,107,157,0.1); }
+  .form-control::placeholder { color: #bbb; }
+
+  select.form-control { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23FF6B9D' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; }
+
+  .payment-methods {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .payment-option { display: none; }
+  .payment-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 8px;
+    border: 1.5px solid #eee;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--gray);
+    text-align: center;
+    background: #fafafa;
+  }
+  .payment-label .pay-icon { font-size: 1.6rem; }
+  .payment-option:checked + .payment-label {
+    border-color: var(--pink);
+    background: var(--pink-pale);
+    color: var(--pink);
+  }
+
+  .price-summary {
+    background: var(--pink-pale);
+    border: 1px solid var(--pink-light);
+    border-radius: 16px;
+    padding: 20px;
+    margin: 24px 0;
+    display: none;
+  }
+  .price-summary.show { display: block; }
+  .price-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+    font-family: 'Sarabun', sans-serif;
+  }
+  .price-row:last-child { font-weight: 700; color: var(--pink); font-size: 1rem; margin-bottom: 0; padding-top: 8px; border-top: 1px dashed var(--pink-light); }
+
+  .submit-btn {
+    width: 100%;
+    background: var(--pink);
+    color: white;
+    padding: 16px;
+    border-radius: 16px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    font-family: 'Prompt', sans-serif;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 8px 24px rgba(255,107,157,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .submit-btn:hover { background: var(--pink-deep); transform: translateY(-1px); box-shadow: 0 12px 32px rgba(255,107,157,0.4); }
+  .submit-btn:active { transform: translateY(0); }
+
+  /* SUCCESS MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(8px);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .modal-overlay.show { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: white;
+    border-radius: 28px;
+    padding: 48px 40px;
+    text-align: center;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.15);
+    transform: scale(0.9);
+    transition: transform 0.3s;
+  }
+  .modal-overlay.show .modal { transform: scale(1); }
+
+  .modal-icon { font-size: 4rem; margin-bottom: 16px; display: block; animation: bounce 0.6s ease 0.3s both; }
+  @keyframes bounce { 0% { transform: scale(0); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+  .modal h3 { font-size: 1.5rem; font-weight: 700; color: var(--dark); margin-bottom: 8px; }
+  .modal p { font-family: 'Sarabun', sans-serif; color: var(--gray); line-height: 1.6; margin-bottom: 8px; font-size: 0.95rem; }
+  .order-id { display: inline-block; background: var(--pink-pale); color: var(--pink); font-weight: 700; padding: 6px 16px; border-radius: 100px; font-size: 0.9rem; margin: 12px 0 20px; }
+  .modal-close {
+    background: var(--pink);
+    color: white;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 100px;
+    font-family: 'Prompt', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+  }
+  .modal-close:hover { background: var(--pink-deep); }
+
+  /* HOW IT WORKS */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px;
+    counter-reset: step;
+  }
+  .step {
+    text-align: center;
+    padding: 32px 20px;
+    background: white;
+    border-radius: 20px;
+    border: 1px solid rgba(255,107,157,0.1);
+    position: relative;
+  }
+  .step-num {
+    width: 44px;
+    height: 44px;
+    background: var(--pink);
+    color: white;
+    border-radius: 50%;
+    font-size: 1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+  }
+  .step-icon { font-size: 1.8rem; margin-bottom: 12px; display: block; }
+  .step h4 { font-size: 0.95rem; font-weight: 600; color: var(--dark); margin-bottom: 6px; }
+  .step p { font-family: 'Sarabun', sans-serif; font-size: 0.83rem; color: var(--gray); line-height: 1.5; }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    background: var(--dark);
+    color: rgba(255,255,255,0.7);
+    text-align: center;
+    padding: 40px 20px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.875rem;
+  }
+  footer .footer-logo { font-family: 'Prompt', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--pink); margin-bottom: 12px; display: block; }
+  footer a { color: var(--pink-light); text-decoration: none; }
+
+  /* NOTIFY BANNER */
+  .notify-banner {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: white;
+    border: 1px solid var(--pink-light);
+    border-radius: 16px;
+    padding: 16px 20px;
+    box-shadow: 0 8px 32px rgba(255,107,157,0.2);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 500;
+    transform: translateX(200%);
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    max-width: 280px;
+  }
+  .notify-banner.show { transform: translateX(0); }
+  .notify-dot { width: 10px; height: 10px; background: var(--success); border-radius: 50%; flex-shrink: 0; animation: pulse-dot 2s infinite; }
+  @keyframes pulse-dot { 0%, 100% { box-shadow: 0 0 0 0 rgba(76,175,80,0.4); } 50% { box-shadow: 0 0 0 6px rgba(76,175,80,0); } }
+  .notify-text { font-family: 'Sarabun', sans-serif; font-size: 0.82rem; color: var(--text); line-height: 1.4; }
+  .notify-text strong { color: var(--pink); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    .order-form { padding: 28px 20px; }
+    .payment-methods { grid-template-columns: repeat(3, 1fr); }
+    .hero h1 { font-size: 2.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- BLOBS -->
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Mamai<span>✦</span></div>
+  <div class="nav-links">
+    <a href="#services">บริการ</a>
+    <a href="#how">วิธีสั่ง</a>
+    <a href="#order" class="nav-cta">สั่งเลย</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">เปิดรับออเดอร์ 24/7 ✦ รวดเร็ว ปลอดภัย</div>
+  <h1>เติมเกม & พรีเมียม<br><span class="pink">ครบ จบ ที่เดียว</span></h1>
+  <p>ROV · Free Fire · Netflix · แอปพรีเมียม<br>ราคาดี แจ้งทันที ไม่ต้องรอนาน</p>
+  <div class="hero-btns">
+    <a href="#order" class="btn-primary">สั่งเลยตอนนี้ →</a>
+    <a href="#services" class="btn-outline">ดูบริการทั้งหมด</a>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat">
+    <span class="stat-num">500+</span>
+    <span class="stat-label">ออเดอร์ที่ผ่านมา</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">5 นาที</span>
+    <span class="stat-label">เวลาดำเนินการเฉลี่ย</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">24/7</span>
+    <span class="stat-label">รับออเดอร์ตลอดเวลา</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">100%</span>
+    <span class="stat-label">ความพึงพอใจ</span>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="section" id="services">
+  <div class="section-header">
+    <div class="section-tag">บริการของเรา</div>
+    <h2>เลือกได้<span class="pink">ตามใจ</span></h2>
+  </div>
+  <div class="services-grid">
+    <div class="service-card">
+      <span class="card-icon">⚔️</span>
+      <div class="card-title">ROV — Arena of Valor</div>
+      <div class="card-desc">เติมเพชร ROV ทุกแพ็คเกจ ราคาดี โอนเร็ว ไม่ต้องให้รหัสผ่าน</div>
+      <span class="card-price">✦ เริ่มต้น 29 บาท</span>
+    </div>
+    <div class="service-card">
+      <span class="card-icon">🔥</span>
+      <div class="card-title">Free Fire</div>
+      <div class="card-desc">เติมเพชร Free Fire ทุกขนาด ผ่าน ID โดยตรง ไม่ต้องรู้รหัส</div>
+      <span class="card-price">✦ เริ่มต้น 19 บาท</span>
+    </div>
+    <div class="service-card">
+      <span class="card-icon">🎬</span>
+      <div class="card-title">Netflix Premium</div>
+      <div class="card-desc">แชร์หน้าจอ Netflix คุณภาพ 4K Ultra HD รองรับทุกอุปกรณ์</div>
+      <span class="card-price">✦ เริ่มต้น 89 บาท/เดือน</span>
+    </div>
+    <div class="service-card">
+      <span class="card-icon">⭐</span>
+      <div class="card-title">แอปพรีเมียม</div>
+      <div class="card-desc">Spotify, YouTube Premium, Canva Pro, Disney+ และอื่นๆ อีกมาก</div>
+      <span class="card-price">✦ เริ่มต้น 59 บาท/เดือน</span>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how" style="padding-top:0">
+  <div class="section-header">
+    <div class="section-tag">วิธีสั่งซื้อ</div>
+    <h2>ง่ายแค่<span class="pink"> 4 ขั้นตอน</span></h2>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <span class="step-icon">📋</span>
+      <h4>เลือกบริการ</h4>
+      <p>เลือกสิ่งที่ต้องการและกรอกข้อมูลในฟอร์ม</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <span class="step-icon">💳</span>
+      <h4>ชำระเงิน</h4>
+      <p>โอนผ่าน PromptPay หรือบัญชีธนาคาร</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <span class="step-icon">📸</span>
+      <h4>แนบสลิป</h4>
+      <p>ส่งสลิปผ่านช่องทางที่ระบุในออเดอร์</p>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <span class="step-icon">✅</span>
+      <h4>รับสินค้า</h4>
+      <p>ได้รับการเติมภายใน 5-15 นาที</p>
+    </div>
+  </div>
+</section>
+
+<!-- ORDER FORM -->
+<div class="order-section" id="order">
+  <div class="order-wrap">
+    <div class="section-header">
+      <div class="section-tag">สั่งซื้อ</div>
+      <h2 style="font-size:1.8rem">กรอกข้อมูล<span class="pink">สั่งเลย</span></h2>
+    </div>
+    <div class="order-form">
+      <div class="form-title">📦 ฟอร์มสั่งซื้อ</div>
+      <div class="form-subtitle">กรอกข้อมูลให้ครบ เราจะดำเนินการให้เร็วที่สุด</div>
+
+      <div class="form-group">
+        <label>ชื่อผู้สั่ง <span class="req">*</span></label>
+        <input type="text" class="form-control" id="name" placeholder="ชื่อ-นามสกุล หรือชื่อเล่น">
+      </div>
+
+      <div class="form-group">
+        <label>เบอร์โทร / Line ID <span class="req">*</span></label>
+        <input type="text" class="form-control" id="contact" placeholder="สำหรับติดต่อกลับ">
+      </div>
+
+      <div class="form-group">
+        <label>เลือกบริการ <span class="req">*</span></label>
+        <select class="form-control" id="service" onchange="updatePackages()">
+          <option value="">— เลือกบริการ —</option>
+          <option value="rov">⚔️ ROV — เติมเพชร</option>
+          <option value="ff">🔥 Free Fire — เติมเพชร</option>
+          <option value="netflix">🎬 Netflix Premium</option>
+          <option value="spotify">🎵 Spotify Premium</option>
+          <option value="youtube">▶️ YouTube Premium</option>
+          <option value="canva">🎨 Canva Pro</option>
+          <option value="disney">🏰 Disney+</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="pkg-group" style="display:none">
+        <label>เลือกแพ็คเกจ <span class="req">*</span></label>
+        <select class="form-control" id="package" onchange="updatePrice()">
+          <option value="">— เลือกแพ็คเกจ —</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="game-id-group" style="display:none">
+        <label id="game-id-label">ID ในเกม <span class="req">*</span></label>
+        <input type="text" class="form-control" id="gameId" placeholder="กรอก ID ในเกม">
+      </div>
+
+      <div class="form-group">
+        <label>หมายเหตุ (ถ้ามี)</label>
+        <input type="text" class="form-control" id="note" placeholder="ข้อมูลเพิ่มเติม...">
+      </div>
+
+      <div class="form-group">
+        <label>ช่องทางชำระเงิน <span class="req">*</span></label>
+        <div class="payment-methods">
+          <div>
+            <input type="radio" name="payment" id="pay1" value="promptpay" class="payment-option">
+            <label for="pay1" class="payment-label">
+              <span class="pay-icon">📱</span>PromptPay
+            </label>
+          </div>
+          <div>
+            <input type="radio" name="payment" id="pay2" value="kbank" class="payment-option">
+            <label for="pay2" class="payment-label">
+              <span class="pay-icon">🏦</span>กสิกรไทย
+            </label>
+          </div>
+          <div>
+            <input type="radio" name="payment" id="pay3" value="scb" class="payment-option">
+            <label for="pay3" class="payment-label">
+              <span class="pay-icon">💜</span>SCB
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="price-summary" id="summary">
+        <div class="price-row"><span>บริการ</span><span id="sum-service">—</span></div>
+        <div class="price-row"><span>แพ็คเกจ</span><span id="sum-pkg">—</span></div>
+        <div class="price-row"><span>💰 ยอดที่ต้องชำระ</span><span id="sum-total">—</span></div>
+      </div>
+
+      <button class="submit-btn" onclick="submitOrder()">
+        ✦ ยืนยันออเดอร์
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <span class="modal-icon">🎉</span>
+    <h3>รับออเดอร์แล้ว!</h3>
+    <p>ขอบคุณที่ใช้บริการ Mamai</p>
+    <div class="order-id" id="order-id-display">ORDER #000000</div>
+    <p id="modal-detail">กรุณาโอนเงินและส่งสลิปมาที่ Line: <a href="#">@mamai</a> เราจะดำเนินการให้ภายใน 5-15 นาที</p>
+    <br>
+    <button class="modal-close" onclick="closeModal()">รับทราบ ✓</button>
+  </div>
+</div>
+
+<!-- NOTIFY BANNER -->
+<div class="notify-banner" id="notify">
+  <div class="notify-dot"></div>
+  <div class="notify-text" id="notify-text">
+    <strong>มีคนสั่งซื้อ</strong><br>Free Fire 100 เพชร
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">Mamai ✦</span>
+  <p>เติมเกม & พรีเมียม ครบ จบ ที่เดียว</p>
+  <p style="margin-top:8px">Line: @mamai &nbsp;|&nbsp; IG: @mamai.shop</p>
+  <p style="margin-top:16px; font-size:0.78rem; opacity:0.5">© 2025 Mamai Shop. All rights reserved.</p>
+</footer>
+
+<script>
+const packages = {
+  rov: [
+    { name: '60 เพชร', price: 29 },
+    { name: '180 เพชร', price: 79 },
+    { name: '300 เพชร', price: 129 },
+    { name: '530 เพชร', price: 219 },
+    { name: '1090 เพชร', price: 429 },
+    { name: '2200 เพชร', price: 849 },
+  ],
+  ff: [
+    { name: '50 เพชร', price: 19 },
+    { name: '100 เพชร', price: 35 },
+    { name: '210 เพชร', price: 69 },
+    { name: '530 เพชร', price: 169 },
+    { name: '1060 เพชร', price: 329 },
+    { name: '2180 เพชร', price: 649 },
+  ],
+  netflix: [
+    { name: '1 เดือน (1 หน้าจอ)', price: 89 },
+    { name: '3 เดือน (1 หน้าจอ)', price: 249 },
+    { name: '6 เดือน (1 หน้าจอ)', price: 479 },
+  ],
+  spotify: [
+    { name: '1 เดือน', price: 59 },
+    { name: '3 เดือน', price: 169 },
+    { name: '6 เดือน', price: 329 },
+  ],
+  youtube: [
+    { name: '1 เดือน', price: 59 },
+    { name: '3 เดือน', price: 169 },
+  ],
+  canva: [
+    { name: '1 เดือน', price: 79 },
+    { name: '3 เดือน', price: 219 },
+  ],
+  disney: [
+    { name: '1 เดือน', price: 69 },
+    { name: '3 เดือน', price: 189 },
+  ],
+};
+
+const serviceNames = { rov:'ROV', ff:'Free Fire', netflix:'Netflix', spotify:'Spotify', youtube:'YouTube Premium', canva:'Canva Pro', disney:'Disney+' };
+const gameServices = ['rov', 'ff'];
+
+function updatePackages() {
+  const s = document.getElementById('service').value;
+  const pkgGroup = document.getElementById('pkg-group');
+  const gameGroup = document.getElementById('game-id-group');
+  const pkgSel = document.getElementById('package');
+  const summary = document.getElementById('summary');
+
+  summary.classList.remove('show');
+
+  if (!s) { pkgGroup.style.display = 'none'; gameGroup.style.display = 'none'; return; }
+
+  pkgSel.innerHTML = '<option value="">— เลือกแพ็คเกจ —</option>';
+  packages[s].forEach((p, i) => {
+    pkgSel.innerHTML += `<option value="${i}">${p.name} — ${p.price} บาท</option>`;
+  });
+
+  pkgGroup.style.display = 'block';
+  gameGroup.style.display = gameServices.includes(s) ? 'block' : 'none';
+
+  const label = document.getElementById('game-id-label');
+  if (s === 'rov') label.innerHTML = 'Garena ID (ROV) <span class="req">*</span>';
+  if (s === 'ff') label.innerHTML = 'Free Fire ID <span class="req">*</span>';
+}
+
+function updatePrice() {
+  const s = document.getElementById('service').value;
+  const pIdx = document.getElementById('package').value;
+  const summary = document.getElementById('summary');
+
+  if (s && pIdx !== '') {
+    const pkg = packages[s][pIdx];
+    document.getElementById('sum-service').textContent = serviceNames[s];
+    document.getElementById('sum-pkg').textContent = pkg.name;
+    document.getElementById('sum-total').textContent = pkg.price + ' บาท';
+    summary.classList.add('show');
+  } else {
+    summary.classList.remove('show');
+  }
+}
+
+document.getElementById('package').addEventListener('change', updatePrice);
+
+function submitOrder() {
+  const name = document.getElementById('name').value.trim();
+  const contact = document.getElementById('contact').value.trim();
+  const service = document.getElementById('service').value;
+  const pkg = document.getElementById('package').value;
+  const payment = document.querySelector('input[name="payment"]:checked');
+  const gameServices = ['rov', 'ff'];
+  const gameId = document.getElementById('gameId').value.trim();
+
+  if (!name || !contact || !service || pkg === '' || !payment) {
+    alert('กรุณากรอกข้อมูลให้ครบทุกช่องที่มีเครื่องหมาย *');
+    return;
+  }
+  if (gameServices.includes(service) && !gameId) {
+    alert('กรุณากรอก ID ในเกม');
+    return;
+  }
+
+  const orderId = 'MM' + Date.now().toString().slice(-6);
+  document.getElementById('order-id-display').textContent = 'ORDER #' + orderId;
+
+  const pkgData = packages[service][pkg];
+  document.getElementById('modal-detail').innerHTML =
+    `ยอดชำระ: <strong style="color:var(--pink)">${pkgData.price} บาท</strong><br>
+    กรุณาโอนเงินและส่งสลิปมาที่ Line: <a href="#" style="color:var(--pink)">@mamai</a><br>
+    เราจะดำเนินการให้ภายใน 5–15 นาที 🕐`;
+
+  document.getElementById('modal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+  document.getElementById('name').value = '';
+  document.getElementById('contact').value = '';
+  document.getElementById('service').value = '';
+  document.getElementById('package').innerHTML = '<option value="">— เลือกแพ็คเกจ —</option>';
+  document.getElementById('gameId').value = '';
+  document.getElementById('note').value = '';
+  document.getElementById('pkg-group').style.display = 'none';
+  document.getElementById('game-id-group').style.display = 'none';
+  document.getElementById('summary').classList.remove('show');
+  const radios = document.querySelectorAll('input[name="payment"]');
+  radios.forEach(r => r.checked = false);
+}
+
+// Fake notification
+const notifs = [
+  ['ลูกค้า A', 'ROV 300 เพชร'],
+  ['ลูกค้า B', 'Netflix 1 เดือน'],
+  ['ลูกค้า C', 'Free Fire 210 เพชร'],
+  ['ลูกค้า D', 'Spotify 3 เดือน'],
+  ['ลูกค้า E', 'ROV 530 เพชร'],
+];
+
+function showNotif() {
+  const n = notifs[Math.floor(Math.random() * notifs.length)];
+  const el = document.getElementById('notify');
+  document.getElementById('notify-text').innerHTML = `<strong>${n[0]} สั่งซื้อ</strong><br>${n[1]}`;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+setTimeout(showNotif, 3000);
+setInterval(showNotif, 9000);
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.animation = 'fadeUp 0.5s ease both';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.service-card, .step, .stat').forEach(el => {
+  el.style.opacity = '0';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
